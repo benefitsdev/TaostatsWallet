@@ -1,0 +1,39 @@
+{
+  "id": "/start.html",
+  "name": "Taostats: The Bittensor Wallet",
+  "short_name": "Taostats",
+  "description": "Manage, stake, and trade across the Bittensor network — built for TAO and subnet alpha tokens with Taostats Shield and Ledger support.",
+  "start_url": "/start.html",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#06070A",
+  "theme_color": "#06070A",
+  "categories": ["finance", "utilities"],
+  "icons": [
+    {
+      "src": "/pwa-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

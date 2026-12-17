@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+    <head>
+        <meta charset="UTF-8">
+        <link rel="icon" type="image/png" href="../logo.png">
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+        <link rel="manifest" href="/manifest.json">
+        <meta name="theme-color" content="#0B0C0E">
+        <meta name="mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+        <meta name="apple-mobile-web-app-title" content="Taostats">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Taostats Wallet — Onboarding</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+        <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+        <link rel="stylesheet" href="../assets/main-DhV0Vkbq.css">
+        <script src="/registerSW.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.js" crossorigin="anonymous"></script>
+        <script src="../assets/app.js?v=4"></script>
+        <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.8/dist/cdn.min.js" crossorigin="anonymous"></script>
+        <script defer src="/ui-ticket-panel.js"></script>
+        <style>
+            [x-cloak] { display: none !important; }
+            @keyframes float-up {
+                0% { opacity: 0; transform: translateY(12px); }
+                100% { opacity: 1; transform: translateY(0); }
+            }
+            .float-up { animation: float-up 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        </style>
+    </head>
+    <body class="tao-canvas tao-text-primary antialiased">
+        <div class="tao-shell p-4 sm:p-6 font-sans justify-between"
+             x-data="{
+                step: 'welcome',
+                error: null,
+                importType: null,
+                seedWordCount: 12,
+                isQuantum: false,
+                customDerivationPath: '',
+                useCustomPath: false,
+                privateKeyInput: '',
+                recoveryPhraseInput: '',
+                jsonInput: '',
+                watchAddressInput: '',
+                ledgerIndex: 0,
+                ledgerStatus: 'idle',
+                walletLabel: '',
+                walletAddress: '',
+                walletEvmAddress: '',
+                walletPrivateKey: '',
+                seedWords: [],
+                seedBackedUpCheck: false,
+                showVerifyMode: false,
+                verifyWordIndex: 2,
+                verifyWordInput: '',
+                copied: false,
+                history: [],
+                showNetworkModal: false,
+                showAttributionModal: false,
+                selectedEndpoint: TAOSTATS.getNetworkMeta(TAOSTATS.getActiveNetwork()).subtensorRpc,
+                evmRpcEndpoint: TAOSTATS.getNetworkMeta(TAOSTATS.getActiveNetwork()).evmRpc,
+                selectedNetworkPreset: TAOSTATS.getActiveNetwork(),
+
+                applyNetworkPreset(preset) {
+                    this.selectedNetworkPreset = preset === 'testnet' ? 'testnet' : 'finney';
+                    const meta = TAOSTATS.getNetworkMeta(this.selectedNetworkPreset);
+                    this.selectedEndpoint = meta.subtensorRpc;
+                    this.evmRpcEndpoint = meta.evmRpc;
+                },
+
+                get progress() {
+                    const steps = { welcome: 0, 'create-name': 25, create: 45, backup: 70, adding: 85, created: 95, ready: 100, import: 25, key: 55, phrase: 55, json: 55, watch: 55, ledger: 55 };
+                    return steps[this.step] || 0;
+                },
+                go(next) { this.error = null; this.history.push(this.step); this.step = next; },
+                back() { this.error = null; if (this.history.length) this.step = this.history.pop(); },
+
+                createWallet(count = this.seedWordCount) {
+                    this.error = null;
+                    try {
+                        if (typeof ethers === 'undefined') throw new Error('Cryptography module is still loading. Please retry.');
+                        this.seedWordCount = count;
+                        const path = this.useCustomPath ? this.customDerivationPath : '';
+                        const wallet = TAOSTATS.generateWallet(count, path, this.isQuantum);
+                        this.seedWords = wallet.words;
+                        this.walletAddress = wallet.ss58Address;
+                        this.walletEvmAddress = wallet.evmAddress;
+                        this.walletPrivateKey = wallet.privateKey;
+                        this.seedBackedUpCheck = false;
+                        this.copied = false;
+                        this.showVerifyMode = false;
+                        this.verifyWordInput = '';
+                        this.step = 'backup';
+                    } catch (e) {
+                        this.error = e.message || 'Failed to generate recovery phrase';
+                    }
+                },
+
+                async confirmBackup(verified = true) {
+                    this.error = null;
+                    this.step = 'adding';
+                    try {
+                        await new Promise(r => setTimeout(r, 750));
+                        await TAOSTATS.saveWallet({
+                            ss58Address: this.walletAddress,
+                            evmAddress: this.walletEvmAddress,
+                            privateKey: this.walletPrivateKey,
+                            mnemonic: this.seedWords.join(' '),
+                            source: this.isQuantum ? 'quantum' : 'mnemonic',
+                            derivationPath: this.useCustomPath ? this.customDerivationPath : '',
+                            backedUp: verified,
+                            label: this.walletLabel.trim() || 'Bittensor Account 1'
+                        });
+                        this.step = 'created';
+                    } catch (e) {
+                        this.error = e.message || 'Failed to save wallet locally';
+                        this.step = 'backup';
+                    }
+                },
+
+                startImport(type) { this.importType = type; this.go(type); },
+
+                async importWallet() {
+                    this.error = null;
+                    this.step = 'adding';
+                    try {
+                        await new Promise(r => setTimeout(r, 750));
+                        if (typeof ethers === 'undefined') throw new Error('Cryptography module is still loading.');
+                        let wallet;
+                        if (this.importType === 'key') {
+                            wallet = TAOSTATS.importFromPrivateKey(this.privateKeyInput);
+                        } else if (this.importType === 'json') {
+                            wallet = TAOSTATS.importFromJson(this.jsonInput);
+                        } else {
+                            wallet = TAOSTATS.importFromPhrase(this.recoveryPhraseInput);
+                        }
+                        this.walletAddress = wallet.ss58Address;
+                        this.walletEvmAddress = wallet.evmAddress;
+                        await TAOSTATS.saveWallet({
+                            ...wallet,
+                            label: this.walletLabel.trim() || wallet.label || ('TAO Account ' + TAOSTATS.truncateAddress(wallet.ss58Address))
+                        });
+                        this.step = 'created';
+                    } catch (e) {
+                        this.error = e.message || 'Invalid key, JSON, or recovery phrase';
+                        this.step = this.importType || 'import';
+                    }
+                },
+
+                async addWatchAccount() {
+                    this.error = null;
+                    try {
+                        const acct = TAOSTATS.createWatchAccount(this.watchAddressInput, this.walletLabel || 'Watch Account');
+                        this.step = 'adding';
+                        await new Promise(r => setTimeout(r, 550));
+                        this.walletAddress = acct.ss58Address;
+                        this.walletEvmAddress = acct.evmAddress;
+                        await TAOSTATS.saveWallet(acct);
+                        this.step = 'created';
+                    } catch (e) {
+                        this.error = e.message || 'Invalid SS58 or EVM address';
+                        this.step = 'watch';
+                    }
+                },
+
+                async connectLedgerAccount() {
+                    this.error = null;
+                    this.ledgerStatus = 'connecting';
+                    try {
+                        if (navigator.hid) {
+                            try {
+                                await navigator.hid.requestDevice({ filters: [{ vendorId: 0x2c97 }] });
+                            } catch {}
+                        }
+                        await new Promise(r => setTimeout(r, 750));
+                        const acct = TAOSTATS.createLedgerAccount(this.ledgerIndex, this.walletLabel || ('Ledger Bittensor #' + (Number(this.ledgerIndex) + 1)));
+                        this.walletAddress = acct.ss58Address;
+                        this.walletEvmAddress = acct.evmAddress;
+                        await TAOSTATS.saveWallet(acct);
+                        this.ledgerStatus = 'connected';
+                        this.step = 'created';
+                    } catch (e) {
+                        this.ledgerStatus = 'idle';
+                        this.error = e.message || 'Ledger pairing failed';
+                    }
+                },
+
+                copyPhrase() {
+                    TAOSTATS.copyToClipboard(this.seedWords.join(' '));
+                    this.copied = true;
+                    setTimeout(() => this.copied = false, 2000);
+                },
+
+                saveNetworkConfig() {
+                    const preset = this.selectedEndpoint.includes('test.') ? 'testnet' : 'finney';
+                    TAOSTATS.setActiveNetwork(preset);
+                    try {
+                        localStorage.setItem('taostats_rpc_config', JSON.stringify({
+                            subtensor: this.selectedEndpoint,
+                            evm: this.evmRpcEndpoint
+                        }));
+                    } catch {}
+                    this.showNetworkModal = false;
+                },
+
+                openDashboard() { window.location.href = '../dashboard/index.html'; }
+             }"
+             x-cloak>
+
+            <!-- Orbital Arc Backdrop -->
+            <div class="pointer-events-none fixed inset-0 overflow-hidden" style="z-index: 0;">
+                <svg class="w-full h-full" viewBox="0 0 1440 900" fill="none" preserveAspectRatio="xMidYMid slice">
+                    <circle cx="720" cy="140" r="620" stroke="rgba(255,255,255,0.03)" stroke-width="1"/>
+                    <circle cx="720" cy="140" r="420" stroke="rgba(255,255,255,0.04)" stroke-width="1"/>
+                    <path d="M 410 430 A 420 420 0 0 0 845 535" stroke="url(#taoOnboardArc)" stroke-width="1.5" stroke-linecap="round"/>
+                    <defs>
+                        <linearGradient id="taoOnboardArc" x1="410" y1="430" x2="845" y2="535" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#00D3AC" stop-opacity="0"/>
+                            <stop offset="60%" stop-color="#00D3AC" stop-opacity="0.75"/>
+                            <stop offset="100%" stop-color="#00E5B4" stop-opacity="0.1"/>
+                        </linearGradient>
+                    </defs>
+                </svg>
+            </div>
+
+            <!-- Top Header -->
+            <header class="w-full max-w-5xl mx-auto flex items-center justify-between gap-8 py-2 relative" style="z-index: 10;">
+                <a href="../index.html" class="flex items-center gap-2.5 whitespace-nowrap shrink-0">
+                    <svg width="24" height="22" viewBox="0 0 24 22" fill="none" aria-hidden="true">
+                        <path d="M5 2H21L16 9H0L5 2Z" fill="#FFFFFF"/>
+                        <path d="M8 13H24L19 20H3L8 13Z" fill="#FFFFFF"/>
+                    </svg>
+                    <span class="font-display font-bold text-xl tracking-tight text-white">taostats</span>
+                    <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md" style="background-color: rgba(0,211,172,0.14); color: #00D3AC;">Wallet</span>
+                </a>
+                <div class="flex items-center gap-4 text-xs tao-text-secondary shrink-0">
+                    <button @click="showNetworkModal = true" class="hover:text-white transition-colors whitespace-nowrap">Network Config</button>
+                    <button @click="showAttributionModal = true" class="hover:text-white transition-colors whitespace-nowrap">GPLv3 Attribution</button>
+                </div>
+            </header>
+
+            <!-- Error banner -->
+            <div x-show="error"
+                 x-transition
+                 class="fixed top-16 left-1/2 -translate-x-1/2 bg-[#1F0B10] border border-rose-500/40 rounded-xl px-4 py-3 shadow-xl max-w-[420px] w-[92%]" style="z-index: 70;">
+                <div class="flex items-center justify-between gap-3">
+                    <span class="text-rose-200 text-xs leading-snug" x-text="error"></span>
+                    <button @click="error = null" class="text-rose-300 hover:text-white text-sm shrink-0">✕</button>
+                </div>
+            </div>
+
+            <!-- Centered Flow Container -->
+            <main class="flex items-center justify-center my-auto py-6 relative" style="z-index: 10;">
+                <!-- ==================== WELCOME ==================== -->
+                <template x-if="step === 'welcome'">
+                    <div class="tao-surface rounded-2xl p-8 w-full max-w-[440px] flex flex-col items-center shadow-2xl float-up">
+                        <div class="w-16 h-16 rounded-2xl tao-elevated flex items-center justify-center mb-5">
+                            <svg width="32" height="28" viewBox="0 0 24 22" fill="none" aria-hidden="true">
+                                <path d="M5 2H21L16 9H0L5 2Z" fill="#00D3AC"/>
+                                <path d="M8 13H24L19 20H3L8 13Z" fill="#FFFFFF"/>
+                            </svg>
+                        </div>
+                        <h1 class="font-display text-white text-2xl font-bold tracking-tight mb-2 text-center">Set up Taostats Wallet</h1>
+                        <p class="tao-text-secondary text-center text-sm mb-7 leading-relaxed">
+                            Self-custody for Bittensor TAO and subnet alpha tokens. Dual SS58 and TAO EVM keys stored locally.
+                        </p>
+
+                        <button @click="isQuantum = false; walletLabel = ''; go('create-name')"
+                                class="w-full tao-btn-primary py-3.5 h-[52px] rounded-xl mb-3 text-sm">
+                            New Bittensor Account
+                        </button>
+                        <button @click="go('import')"
+                                class="w-full tao-btn-ghost py-3.5 h-[52px] rounded-xl mb-5 text-sm font-semibold text-white">
+                            Import phrase, key, JSON, or Ledger
+                        </button>
+
+                        <div class="w-full flex items-center justify-between pt-4 border-t tao-hairline text-xs">
+                            <button @click="go('watch')" class="tao-text-cyan hover:underline font-medium">
+                                Import Read-only Wallet
+                            </button>
+                            <button @click="showNetworkModal = true" class="tao-text-secondary hover:text-white transition-colors">
+                                Subtensor RPC
+                            </button>
+                        </div>
+                    </div>
+                </template>
+
+                <!-- ==================== CREATE ACCOUNT NAME (matches extension screenshot) ==================== -->
+                <template x-if="step === 'create-name'">
+                    <div class="tao-surface rounded-2xl w-full max-w-[460px] flex flex-col shadow-2xl overflow-hidden float-up">
+                        <div class="w-full h-1" style="background-color: #191B1F;">
+                            <div class="h-full transition-all duration-300" style="background-color: #00D3AC;" :style="`width: ${progress}%`"></div>
+                        </div>
+                        <div class="p-6 sm:p-8 tao-stack-4">
+                            <div class="flex items-center gap-3">
+                                <button @click="back()" class="tao-text-secondary hover:text-white p-1">←</button>
+                                <h1 class="font-display text-white text-lg font-bold">Create a new Bittensor account</h1>
+                            </div>
+                            <div>
+                                <label class="text-xs tao-text-secondary block mb-1.5">Account name</label>
+                                <input type="text" x-model="walletLabel" placeholder="Choose a name" class="tao-input">
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <label class="flex items-center gap-2 text-xs tao-text-secondary cursor-pointer">
+                                    <input type="checkbox" x-model="isQuantum">
+                                    <span>Quantum-Resistant (ML-DSA / Falcon)</span>
+                                </label>
+                                <button @click="useCustomPath = !useCustomPath" class="text-xs tao-text-muted hover:text-white">
+                                    Advanced <span x-text="useCustomPath ? '⌃' : '⌄'"></span>
+                                </button>
+                            </div>
+                            <div x-show="useCustomPath" class="tao-stack-2">
+                                <label class="text-xs tao-text-muted">Custom derivation path</label>
+                                <input type="text" x-model="customDerivationPath" placeholder="//0" class="tao-input font-mono text-xs">
+                            </div>
+                            <div class="flex items-center justify-between pt-2">
+                                <button @click="back()" class="tao-btn-ghost px-4 py-2.5 rounded-xl text-xs font-semibold">← Back</button>
+                                <button @click="go('create')" :disabled="!walletLabel.trim()" class="tao-btn-white px-5 py-2.5 rounded-xl text-xs">Create →</button>
+                            </div>
+                        </div>
+                    </div>
+                </template>
+
+                <!-- ==================== PROTECT YOUR SEED PHRASE (matches shield screenshot) ==================== -->
+                <template x-if="step === 'create'">
+                    <div class="tao-surface rounded-2xl w-full max-w-[460px] flex flex-col shadow-2xl overflow-hidden float-up">
+                        <div class="w-full h-1" style="background-color: #191B1F;">
+                            <div class="h-full transition-all duration-300" style="background-color: #00D3AC;" :style="`width: ${progress}%`"></div>
+                        </div>
+                        <div class="p-6 sm:p-8 flex flex-col items-center tao-stack-4">
+                            <div class="w-full flex items-center justify-between">
+                                <button @click="back()" class="tao-text-secondary hover:text-white p-1">←</button>
+                                <span class="text-xs tao-text-muted font-mono">Security Shield</span>
+                                <span class="w-4"></span>
+                            </div>
+                            <div class="w-16 h-16 rounded-full flex items-center justify-center text-2xl"
+                                 style="background-color: rgba(0,211,172,0.12); border: 1px solid rgba(0,211,172,0.35); color: #00D3AC;">🛡</div>
+                            <div class="text-center">
+                                <h1 class="font-display text-white text-lg font-bold">Protect Your Seed Phrase</h1>
+                                <p class="tao-text-secondary text-xs mt-1">Never pass the seed phrase from your wallet to anyone</p>
+                            </div>
+                            <div class="w-full tao-stack-3 text-xs tao-text-secondary">
+                                <div class="flex items-start gap-3">
+                                    <span class="tao-icon-square" style="width: 32px; height: 32px;">🔑</span>
+                                    <span>Your seed phrase is the key to your account — it grants full access, just like your password and login combined. Keep it secure.</span>
+                                </div>
+                                <div class="flex items-start gap-3">
+                                    <span class="tao-icon-square" style="width: 32px; height: 32px;">👁</span>
+                                    <span>Anyone with access to this seed phrase can control your funds. Taostats cannot recover your assets if it's lost or stolen.</span>
+                                </div>
+                                <div class="flex items-start gap-3">
+                                    <span class="tao-icon-square" style="width: 32px; height: 32px;">⚠</span>
+                                    <span>Never share your seed phrase with anyone — including websites, apps, or individuals. Taostats will never ask for it.</span>
+                                </div>
+                            </div>
+                            <button @click="createWallet(12)" class="w-full tao-btn-primary py-3.5 h-[50px] rounded-xl text-sm">
+                                Acknowledge &amp; Continue
+                            </button>
+                        </div>
+                    </div>
+                </template>
+
+                <!-- ==================== NEW RECOVERY PHRASE (matches 12/24-word screenshot) ==================== -->
+                <template x-if="step === 'backup'">
+                    <div class="tao-surface rounded-2xl w-full max-w-[540px] flex flex-col shadow-2xl overflow-hidden float-up">
+                        <div class="w-full h-1" style="background-color: #191B1F;">
+                            <div class="h-full transition-all duration-300" style="background-color: #00D3AC;" :style="`width: ${progress}%`"></div>
+                        </div>
+                        <div class="p-6 sm:p-8 tao-stack-4">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center gap-3">
+                                    <button @click="back()" class="tao-text-secondary hover:text-white p-1">←</button>
+                                    <h1 class="font-display text-white text-lg font-bold">New recovery phrase</h1>
+                                </div>
+                                <div class="inline-flex rounded-full p-0.5" style="background-color: #191B1F; border: 1px solid rgba(255,255,255,0.08);">
+                                    <button @click="createWallet(12)" class="px-3 py-1 rounded-full text-xs font-semibold"
+                                            :style="seedWordCount === 12 ? 'background-color: #00E5B4; color: #041510;' : 'color: #9CA3AF;'">12-word</button>
+                                    <button @click="createWallet(24)" class="px-3 py-1 rounded-full text-xs font-semibold"
+                                            :style="seedWordCount === 24 ? 'background-color: #00E5B4; color: #041510;' : 'color: #9CA3AF;'">24-word</button>
+                                </div>
+                            </div>
+                            <p class="tao-text-secondary text-xs leading-relaxed">
+                                Your recovery phrase gives you access to your wallet and funds. Write it down and store it in a secure location.
+                            </p>
+                            <div class="tao-inner rounded-xl p-3 tao-phrase-grid">
+                                <template x-for="(word, i) in seedWords" :key="i">
+                                    <div class="rounded-lg px-2.5 py-2 flex items-center gap-1.5 text-xs" style="background-color: #1A1D22;">
+                                        <span class="tao-text-muted font-mono tabular-nums" x-text="(i + 1) + '.'"></span>
+                                        <span class="text-white font-mono truncate" x-text="word"></span>
+                                    </div>
+                                </template>
+                            </div>
+                            <button @click="copyPhrase()" class="text-xs tao-text-secondary hover:text-white text-left">
+                                ❐ <span x-text="copied ? 'Copied to clipboard!' : 'Copy to clipboard'"></span>
+                            </button>
+
+                            <div x-show="showVerifyMode" class="tao-inner rounded-xl p-3 tao-stack-2">
+                                <label class="text-xs text-white" x-text="'Confirm word #' + (verifyWordIndex + 1) + ' from your phrase:'"></label>
+                                <input type="text" x-model="verifyWordInput" placeholder="Type word..." class="tao-input font-mono text-xs">
+                            </div>
+
+                            <label class="flex items-center gap-2 text-xs text-white cursor-pointer">
+                                <input type="checkbox" x-model="seedBackedUpCheck">
+                                <span>I have backed up my recovery phrase, don't remind me anymore</span>
+                            </label>
+
+                            <div class="tao-stack-2">
+                                <button x-show="!showVerifyMode" @click="showVerifyMode = true; verifyWordIndex = 2; verifyWordInput = ''"
+                                        class="w-full tao-btn-white py-3 rounded-xl text-sm">Verify recovery phrase →</button>
+                                <button x-show="showVerifyMode" @click="verifyWordInput.trim().toLowerCase() === (seedWords[verifyWordIndex] || '').toLowerCase() ? confirmBackup(true) : (error = 'Word does not match #' + (verifyWordIndex + 1))"
+                                        class="w-full tao-btn-primary py-3 rounded-xl text-sm">Confirm &amp; Finish</button>
+                                <button @click="confirmBackup(false)" class="w-full text-center text-xs tao-text-muted hover:text-white py-1">Skip Verification</button>
+                            </div>
+                        </div>
+                    </div>
+                </template>
+
+                <!-- ==================== ADDING - LOADING ==================== -->
+                <template x-if="step === 'adding'">
+                    <div class="tao-surface rounded-2xl w-full max-w-[400px] flex flex-col items-center p-10 float-up">
+                        <div class="w-10 h-10 rounded-full border-2 border-t-transparent animate-spin mb-5" style="border-color: #00D3AC; border-top-color: transparent;"></div>
+                        <p class="text-white text-sm font-semibold">Deriving Subtensor SS58 &amp; TAO EVM keys...</p>
+                    </div>
+                </template>
+
+                <!-- ==================== CREATED - SUCCESS ==================== -->
+                <template x-if="step === 'created'">
+                    <div class="tao-surface rounded-2xl w-full max-w-[440px] p-6 sm:p-8 flex flex-col items-center shadow-2xl float-up">
+                        <div class="w-12 h-12 rounded-xl flex items-center justify-center tao-text-emerald text-xl font-bold mb-4"
+                             style="background-color: rgba(0,211,172,0.12); border: 1px solid rgba(0,211,172,0.35);">✓</div>
+                        <h2 class="font-display text-xl font-bold text-white mb-1">Account Ready</h2>
+                        <p class="text-xs tao-text-secondary mb-5">Dual Bittensor addresses derived locally</p>
+
+                        <div class="w-full tao-stack-2 mb-6 text-left">
+                            <div class="tao-inner rounded-xl p-3.5">
+                                <div class="text-[11px] tao-text-muted mb-1">Bittensor Subtensor (SS58 · Prefix 42)</div>
+                                <div class="font-mono text-xs text-white break-all" x-text="walletAddress"></div>
+                            </div>
+                            <div class="tao-inner rounded-xl p-3.5">
+                                <div class="text-[11px] tao-text-muted mb-1">TAO EVM Layer (0x)</div>
+                                <div class="font-mono text-xs tao-text-cyan break-all" x-text="walletEvmAddress"></div>
+                            </div>
+                        </div>
+
+                        <button @click="step = 'ready'" class="w-full tao-btn-primary py-3.5 h-[50px] rounded-xl text-sm">
+                            Continue
+                        </button>
+                    </div>
+                </template>
+
+                <!-- ==================== IMPORT - SELECT METHOD ==================== -->
+                <template x-if="step === 'import'">
+                    <div class="tao-surface rounded-2xl w-full max-w-[460px] flex flex-col shadow-2xl p-6 sm:p-8 float-up">
+                        <div class="flex items-center gap-3 mb-6">
+                            <button @click="back()" class="tao-text-secondary hover:text-white p-1">←</button>
+                            <h1 class="font-display text-white text-lg font-bold">Connect or Import Account</h1>
+                        </div>
+                        <div class="tao-stack-3">
+                            <button @click="startImport('phrase')"
+                                    class="w-full flex items-center justify-between tao-inner hover:border-white/20 transition-colors rounded-xl p-4 text-left">
+                                <div>
+                                    <div class="text-sm font-semibold text-white">Import via Recovery Phrase</div>
+                                    <div class="text-xs tao-text-secondary mt-0.5">12 or 24-word recovery phrase (or tao.app export)</div>
+                                </div>
+                                <span class="tao-text-cyan text-sm">→</span>
+                            </button>
+                            <button @click="startImport('key')"
+                                    class="w-full flex items-center justify-between tao-inner hover:border-white/20 transition-colors rounded-xl p-4 text-left">
+                                <div>
+                                    <div class="text-sm font-semibold text-white">Import via Private Key</div>
+                                    <div class="text-xs tao-text-secondary mt-0.5">64-char hex seed or secret key</div>
+                                </div>
+                                <span class="tao-text-cyan text-sm">→</span>
+                            </button>
+                            <button @click="startImport('json')"
+                                    class="w-full flex items-center justify-between tao-inner hover:border-white/20 transition-colors rounded-xl p-4 text-left">
+                                <div>
+                                    <div class="text-sm font-semibold text-white">Import via JSON</div>
+                                    <div class="text-xs tao-text-secondary mt-0.5">Backup file exported from Taostats or Talisman</div>
+                                </div>
+                                <span class="tao-text-cyan text-sm">→</span>
+                            </button>
+                            <button @click="go('ledger')"
+                                    class="w-full flex items-center justify-between tao-inner hover:border-white/20 transition-colors rounded-xl p-4 text-left">
+                                <div>
+                                    <div class="text-sm font-semibold text-white">Connect Ledger</div>
+                                    <div class="text-xs tao-text-secondary mt-0.5">Pair Ledger Nano via WebHID for Bittensor signing</div>
+                                </div>
+                                <span class="tao-text-emerald text-xs font-semibold">Hardware →</span>
+                            </button>
+                            <button @click="go('watch')"
+                                    class="w-full flex items-center justify-between tao-inner hover:border-white/20 transition-colors rounded-xl p-4 text-left">
+                                <div>
+                                    <div class="text-sm font-semibold text-white">Import Read-only Wallet</div>
+                                    <div class="text-xs tao-text-secondary mt-0.5">Watch any SS58 (<span class="font-mono">5...</span>) or EVM (<span class="font-mono">0x...</span>) address</div>
+                                </div>
+                                <span class="tao-text-secondary text-sm">→</span>
+                            </button>
+                        </div>
+                    </div>
+                </template>
+
+                <!-- ==================== IMPORT - PRIVATE KEY ==================== -->
+                <template x-if="step === 'key'">
+                    <div class="tao-surface rounded-2xl w-full max-w-[440px] flex flex-col shadow-2xl overflow-hidden float-up">
+                        <div class="w-full h-1" style="background-color: #191B1F;">
+                            <div class="h-full transition-all duration-300" style="background-color: #00D3AC;" :style="`width: ${progress}%`"></div>
+                        </div>
+                        <div class="p-6 sm:p-8 tao-stack-4">
+                            <div class="flex items-center gap-3">
+                                <button @click="back()" class="tao-text-secondary hover:text-white p-1">←</button>
+                                <h1 class="font-display text-white text-lg font-bold">Import Private Key</h1>
+                            </div>
+                            <div>
+                                <label class="text-xs tao-text-muted block mb-1.5">Hex Private Key</label>
+                                <input type="password" x-model="privateKeyInput" placeholder="0x... or 64-character hex"
+                                       class="tao-input font-mono text-sm">
+                            </div>
+                            <div>
+                                <label class="text-xs tao-text-muted block mb-1.5">Account Label (optional)</label>
+                                <input type="text" x-model="walletLabel" placeholder="e.g. Alpha Trading"
+                                       class="tao-input text-sm">
+                            </div>
+                            <button @click="privateKeyInput.trim().length >= 64 && importWallet()"
+                                    :disabled="privateKeyInput.trim().length < 64"
+                                    class="w-full tao-btn-primary py-3.5 h-[52px] rounded-xl text-sm">
+                                Import Key
+                            </button>
+                        </div>
+                    </div>
+                </template>
+
+                <!-- ==================== IMPORT - RECOVERY PHRASE ==================== -->
+                <template x-if="step === 'phrase'">
+                    <div class="tao-surface rounded-2xl w-full max-w-[440px] flex flex-col shadow-2xl overflow-hidden float-up">
+                        <div class="w-full h-1" style="background-color: #191B1F;">
+                            <div class="h-full transition-all duration-300" style="background-color: #00D3AC;" :style="`width: ${progress}%`"></div>
+                        </div>
+                        <div class="p-6 sm:p-8 tao-stack-4">
+                            <div class="flex items-center gap-3">
+                                <button @click="back()" class="tao-text-secondary hover:text-white p-1">←</button>
+                                <h1 class="font-display text-white text-lg font-bold">Import Recovery Phrase</h1>
+                            </div>
+                            <div>
+                                <label class="text-xs tao-text-muted block mb-1.5">12 or 24 Words</label>
+                                <textarea x-model="recoveryPhraseInput" rows="3" placeholder="Enter your recovery phrase separated by spaces"
+                                          class="tao-input font-mono text-sm resize-none"></textarea>
+                            </div>
+                            <div>
+                                <label class="text-xs tao-text-muted block mb-1.5">Account Label (optional)</label>
+                                <input type="text" x-model="walletLabel" placeholder="e.g. Talisman Imported TAO"
+                                       class="tao-input text-sm">
+                            </div>
+                            <button @click="recoveryPhraseInput.trim().length > 0 && importWallet()"
+                                    :disabled="recoveryPhraseInput.trim().length === 0"
+                                    class="w-full tao-btn-primary py-3.5 h-[52px] rounded-xl text-sm">
+                                Import Account
+                            </button>
+                        </div>
+                    </div>
+                </template>
+
+                <!-- ==================== IMPORT - JSON KEYSTORE ==================== -->
+                <template x-if="step === 'json'">
+                    <div class="tao-surface rounded-2xl w-full max-w-[440px] flex flex-col shadow-2xl overflow-hidden float-up">
+                        <div class="w-full h-1" style="background-color: #191B1F;">
+                            <div class="h-full transition-all duration-300" style="background-color: #00D3AC;" :style="`width: ${progress}%`"></div>
+                        </div>
+                        <div class="p-6 sm:p-8 tao-stack-4">
+                            <div class="flex items-center gap-3">
+                                <button @click="back()" class="tao-text-secondary hover:text-white p-1">←</button>
+                                <h1 class="font-display text-white text-lg font-bold">Import via JSON</h1>
+                            </div>
+                            <div>
+                                <label class="text-xs tao-text-muted block mb-1.5">Keystore JSON Payload</label>
+                                <textarea x-model="jsonInput" rows="4" placeholder="Paste exported Taostats / Talisman JSON"
+                                          class="tao-input font-mono text-xs resize-none"></textarea>
+                            </div>
+                            <div>
+                                <label class="text-xs tao-text-muted block mb-1.5">Account Label (optional)</label>
+                                <input type="text" x-model="walletLabel" placeholder="Imported JSON Vault" class="tao-input text-sm">
+                            </div>
+                            <button @click="jsonInput.trim().length > 0 && importWallet()"
+                                    :disabled="jsonInput.trim().length === 0"
+                                    class="w-full tao-btn-primary py-3.5 h-[52px] rounded-xl text-sm">
+                                Import JSON
+                            </button>
+                        </div>
+                    </div>
+                </template>
+
+                <!-- ==================== WATCH ADDRESS ==================== -->
+                <template x-if="step === 'watch'">
+                    <div class="tao-surface rounded-2xl w-full max-w-[440px] p-6 sm:p-8 tao-stack-4 shadow-2xl float-up">
+                        <div class="flex items-center gap-3">
+                            <button @click="back()" class="tao-text-secondary hover:text-white p-1">←</button>
+                            <h1 class="font-display text-white text-lg font-bold">Watch Bittensor Address</h1>
+                        </div>
+                        <p class="text-xs tao-text-secondary leading-relaxed">
+                            Track TAO staking, subnet alpha positions, and emissions without importing private keys.
+                        </p>
+                        <div>
+                            <label class="text-xs tao-text-muted block mb-1.5">SS58 (5...) or TAO EVM (0x...) Address</label>
+                            <input type="text" x-model="watchAddressInput" placeholder="5Hddm3iBFD2GLT5ik7LZnT3XJUnRnN8PoeCFgGQgawUVKNm8"
+                                   class="tao-input text-xs font-mono">
+                        </div>
+                        <div>
+                            <label class="text-xs tao-text-muted block mb-1.5">Account Label (optional)</label>
+                            <input type="text" x-model="walletLabel" placeholder="e.g. Cold Storage Validator"
+                                   class="tao-input text-sm">
+                        </div>
+                        <button @click="addWatchAccount()" :disabled="!watchAddressInput.trim()"
+                                class="w-full tao-btn-primary py-3.5 h-[52px] rounded-xl text-sm">
+                            Add Watch Account
+                        </button>
+                    </div>
+                </template>
+
+                <!-- ==================== LEDGER PAIRING ==================== -->
+                <template x-if="step === 'ledger'">
+                    <div class="tao-surface rounded-2xl w-full max-w-[440px] p-6 sm:p-8 tao-stack-4 shadow-2xl float-up">
+                        <div class="flex items-center gap-3">
+                            <button @click="back()" class="tao-text-secondary hover:text-white p-1">←</button>
+                            <h1 class="font-display text-white text-lg font-bold">Connect Ledger Device</h1>
+                        </div>
+                        <div class="tao-inner rounded-xl p-4 tao-stack-2 text-xs tao-text-secondary">
+                            <div class="text-white font-semibold">Before pairing:</div>
+                            <div>1. Connect your Ledger via USB and enter your PIN.</div>
+                            <div>2. Open the <strong>Bittensor (TAO)</strong> app on your device.</div>
+                            <div>3. Approve the WebHID prompt when requested.</div>
+                        </div>
+                        <div>
+                            <label class="text-xs tao-text-muted block mb-1.5">Derivation Account Index</label>
+                            <select x-model="ledgerIndex" class="tao-input text-sm font-mono">
+                                <option value="0">Account #0 · m/44'/354'/0'/0'/0'</option>
+                                <option value="1">Account #1 · m/44'/354'/1'/0'/0'</option>
+                                <option value="2">Account #2 · m/44'/354'/2'/0'/0'</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="text-xs tao-text-muted block mb-1.5">Hardware Label</label>
+                            <input type="text" x-model="walletLabel" placeholder="Ledger Nano X · TAO Vault"
+                                   class="tao-input text-sm">
+                        </div>
+                        <button @click="connectLedgerAccount()" :disabled="ledgerStatus === 'connecting'"
+                                class="w-full tao-btn-primary py-3.5 h-[52px] rounded-xl text-sm">
+                            <span x-text="ledgerStatus === 'connecting' ? 'Waiting for Ledger...' : 'Pair Ledger Bittensor Account'"></span>
+                        </button>
+                    </div>
+                </template>
+
+                <!-- ==================== READY - FINAL STEP ==================== -->
+                <template x-if="step === 'ready'">
+                    <div class="tao-surface rounded-2xl w-full max-w-[420px] p-8 flex flex-col items-center text-center shadow-2xl float-up">
+                        <div class="w-16 h-16 rounded-2xl tao-elevated flex items-center justify-center mb-5">
+                            <svg width="32" height="28" viewBox="0 0 24 22" fill="none" aria-hidden="true">
+                                <path d="M5 2H21L16 9H0L5 2Z" fill="#00D3AC"/>
+                                <path d="M8 13H24L19 20H3L8 13Z" fill="#FFFFFF"/>
+                            </svg>
+                        </div>
+                        <h2 class="font-display text-white text-xl font-bold mb-2">Taostats Wallet is Ready</h2>
+                        <p class="tao-text-secondary text-sm leading-relaxed mb-6">
+                            Track live subnet alpha prices, stake TAO, route shielded swaps, and sign with your vault or Ledger hardware.
+                        </p>
+                        <button @click="openDashboard()" class="w-full tao-btn-primary rounded-xl h-[52px] text-sm">
+                            Open Taostats Dashboard
+                        </button>
+                    </div>
+                </template>
+            </main>
+
+            <footer class="w-full max-w-5xl mx-auto text-center text-xs tao-text-muted py-2 relative" style="z-index: 10;">
+                Taostats Wallet · T34 Corporation FZCO · Modified Talisman Fork (GPLv3)
+            </footer>
+
+            <!-- Network Config Modal -->
+            <div x-show="showNetworkModal" x-cloak class="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4" style="z-index: 100;">
+                <div class="tao-surface rounded-2xl max-w-md w-full p-6 tao-stack-4" @click.outside="showNetworkModal = false">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-display text-lg font-bold text-white">Bittensor Network Endpoints</h3>
+                        <button @click="showNetworkModal = false" class="tao-text-muted hover:text-white text-sm">✕</button>
+                    </div>
+                    <div class="tao-stack-3 text-xs">
+                        <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl" style="background-color: #16181C;">
+                            <button @click="applyNetworkPreset('finney')" class="py-2 rounded-lg font-semibold"
+                                    :style="selectedNetworkPreset === 'finney' ? 'background-color: #00D3AC; color: #041510;' : 'color: #8B929E;'">Finney Mainnet (964)</button>
+                            <button @click="applyNetworkPreset('testnet')" class="py-2 rounded-lg font-semibold"
+                                    :style="selectedNetworkPreset === 'testnet' ? 'background-color: #00D3AC; color: #041510;' : 'color: #8B929E;'">Bittensor Testnet (945)</button>
+                        </div>
+                        <div>
+                            <label class="tao-text-muted block mb-1">Subtensor RPC</label>
+                            <input type="text" x-model="selectedEndpoint" class="tao-input font-mono">
+                        </div>
+                        <div>
+                            <label class="tao-text-muted block mb-1">TAO EVM RPC</label>
+                            <input type="text" x-model="evmRpcEndpoint" class="tao-input font-mono">
+                        </div>
+                    </div>
+                    <button @click="saveNetworkConfig()" class="w-full tao-btn-primary py-2.5 rounded-xl text-sm">Save Endpoints</button>
+                </div>
+            </div>
+
+            <!-- Attribution Modal -->
+            <div x-show="showAttributionModal" x-cloak class="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4" style="z-index: 100;">
+                <div class="tao-surface rounded-2xl max-w-md w-full p-6 tao-stack-4" @click.outside="showAttributionModal = false">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-display text-lg font-bold text-white">Open Source Attribution</h3>
+                        <button @click="showAttributionModal = false" class="tao-text-muted hover:text-white text-sm">✕</button>
+                    </div>
+                    <p class="text-xs tao-text-secondary leading-relaxed">
+                        Taostats Wallet is a modified fork of the Talisman Wallet.
+                    </p>
+                    <div class="tao-inner rounded-xl p-4 tao-stack-2 text-xs tao-text-secondary">
+                        <div><strong class="text-white">Copyright:</strong> © Talisman Wallet Contributors</div>
+                        <div class="flex items-center gap-2 pt-1">
+                            <a href="https://taostats.io" target="_blank" rel="noopener noreferrer" class="tao-btn-ghost px-3 py-1.5 rounded-lg text-xs font-semibold">Taostats ↗</a>
+                            <a href="https://github.com/TalismanSociety/talisman/" target="_blank" rel="noopener noreferrer" class="tao-btn-ghost px-3 py-1.5 rounded-lg text-xs font-semibold">Talisman ↗</a>
+                        </div>
+                        <div><strong class="text-white">Website:</strong> <a href="https://talisman.xyz" target="_blank" rel="noopener noreferrer" class="tao-text-cyan hover:underline">Talisman</a></div>
+                        <div><strong class="text-white">License:</strong> GNU General Public License v3.0 (GPLv3)</div>
+                    </div>
+                    <p class="text-xs tao-text-muted leading-relaxed">
+                        This version has been modified and extended by Taostats / T34 Corporation FZCO.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </body>
+</html>

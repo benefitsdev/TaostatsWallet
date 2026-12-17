@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZKX Wallet - Production Roadmap & Beta Testing Checklist</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: #0A0A0C;
+            color: #E4E4E7;
+        }
+        code, pre, .font-mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #121215;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #27272A;
+            border-radius: 999px;
+        }
+        .glass-card {
+            background: rgba(18, 18, 22, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+        }
+        .badge-glow {
+            box-shadow: 0 0 15px rgba(0, 122, 255, 0.35);
+        }
+        input[type="checkbox"]:checked + label {
+            text-decoration: line-through;
+            color: #71717A;
+        }
+    </style>
+</head>
+<body class="min-h-screen py-10 px-4 sm:px-6 lg:px-8 selection:bg-[#007AFF]/30 selection:text-[#007AFF]">
+
+    <div class="max-w-5xl mx-auto space-y-12">
+        <!-- Hero Header -->
+        <header class="glass-card rounded-3xl p-8 sm:p-10 relative overflow-hidden">
+            <div class="absolute -right-20 -top-20 w-80 h-80 bg-[#007AFF]/15 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="absolute -left-20 -bottom-20 w-80 h-80 bg-purple-600/10 rounded-full blur-3xl pointer-events-none"></div>
+            
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-6 relative z-10">
+                <div class="space-y-3">
+                    <div class="flex items-center gap-3">
+                        <span class="w-3 h-3 rounded-full bg-[#007AFF] animate-pulse"></span>
+                        <span class="text-xs font-bold uppercase tracking-wider text-[#007AFF] bg-[#007AFF]/10 border border-[#007AFF]/25 px-3 py-1 rounded-full badge-glow">
+                            Master Strategy Document
+                        </span>
+                        <span class="text-xs text-gray-400 font-mono">v1.0 • Target: 100 Real Users</span>
+                    </div>
+                    <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-white">
+                        ZKX Wallet Production Roadmap &amp; Beta Testing Checklist
+                    </h1>
+                    <p class="text-gray-400 text-sm sm:text-base max-w-2xl leading-relaxed">
+                        End-to-end tactical playbook covering cryptographic code validation, built-in feedback ticketing loops, community growth, and content distribution to acquire your first 100 engaged Web3 beta testers.
+                    </p>
+                </div>
+
+                <div class="shrink-0 flex flex-col gap-2.5 bg-black/40 border border-white/10 rounded-2xl p-4 min-w-[200px]">
+                    <div class="text-[11px] font-semibold text-gray-400 uppercase tracking-wider">Quick Metrics</div>
+                    <div class="flex justify-between items-center text-sm">
+                        <span class="text-gray-400">Target Cohort:</span>
+                        <span class="font-bold text-white">100 Beta Users</span>
+                    </div>
+                    <div class="flex justify-between items-center text-sm">
+                        <span class="text-gray-400">Timeline:</span>
+                        <span class="font-bold text-[#007AFF]">21 Days (3 Sprints)</span>
+                    </div>
+                    <div class="flex justify-between items-center text-sm">
+                        <span class="text-gray-400">Ticketing API:</span>
+                        <span class="font-mono text-xs text-emerald-400 font-semibold">/api/tickets</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Navigation Jump Bar -->
+        <nav class="flex flex-wrap gap-2 text-xs font-semibold">
+            <a href="#part1" class="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/5 text-gray-300 hover:text-white transition">Part 1: Functional Testing Checklist</a>
+            <a href="#part2" class="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/5 text-gray-300 hover:text-white transition">Part 2: Operations &amp; Infrastructure</a>
+            <a href="#part3" class="px-4 py-2 rounded-xl bg-[#007AFF]/15 border border-[#007AFF]/30 text-[#007AFF] hover:bg-[#007AFF]/25 transition">Part 3: 0 to 100 Users Roadmap</a>
+            <a href="#part4" class="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/5 text-gray-300 hover:text-white transition">Part 4: 14-Day Content Calendar</a>
+        </nav>
+
+        <!-- PART 1: COMPREHENSIVE BETA TESTING CHECKLIST -->
+        <section id="part1" class="space-y-6">
+            <div class="flex items-center justify-between border-b border-white/10 pb-4">
+                <div>
+                    <h2 class="text-2xl font-bold text-white flex items-center gap-3">
+                        <span class="w-8 h-8 rounded-xl bg-[#007AFF] text-white flex items-center justify-center text-sm font-extrabold shadow-md">1</span>
+                        Codebase &amp; Functional Beta Checklist
+                    </h2>
+                    <p class="text-sm text-gray-400 mt-1">Interactive checklist based strictly on current architecture, modules, and features.</p>
+                </div>
+                <span class="text-xs font-mono text-gray-500 hidden sm:block">Click checkboxes to mark progress</span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Onboarding & Cryptography -->
+                <div class="glass-card rounded-2xl p-6 space-y-4">
+                    <h3 class="text-base font-bold text-white flex items-center gap-2">
+                        <svg width="18" height="18" fill="none" stroke="#007AFF" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                        1. Onboarding &amp; Key Management
+                    </h3>
+                    <div class="space-y-3 text-sm">
+                        <div class="flex items-start gap-3">
+                            <input type="checkbox" id="chk-1" class="mt-1 rounded bg-[#1A1A1E] border-white/20 text-[#007AFF] focus:ring-0 cursor-pointer">
+                            <label for="chk-1" class="text-gray-300 cursor-pointer">Test 12-word mnemonic phrase generation validity against standard BIP-39 dictionaries.</label>
+                        </div>
+                        <div class="flex items-start gap-3">
+                            <input type="checkbox" id="chk-2" class="mt-1 rounded bg-[#1A1A1E] border-white/20 text-[#007AFF] focus:ring-0 cursor-pointer">
+                            <label for="chk-2" class="text-gray-300 cursor-pointer">Mnemonic verification challenge: ensure correct words proceed and incorrect inputs block with descriptive error.</label>
+                        </div>
+                        <div class="flex items-start gap-3">
+                            <input type="checkbox" id="chk-3" class="mt-1 rounded bg-[#1A1A1E] border-white/20 text-[#007AFF] focus:ring-0 cursor-pointer">
+                            <label for="chk-3" class="text-gray-300 cursor-pointer">Wallet import flow: verify standard EVM/Starknet derivation path address matching from raw phrase and private keys.</label>
+                        </div>
+                        <div class="flex items-start gap-3">
+                            <input type="checkbox" id="chk-4" class="mt-1 rounded bg-[#1A1A1E] border-white/20 text-[#007AFF] focus:ring-0 cursor-pointer">
+                            <label for="chk-4" class="text-gray-300 cursor-pointer">Encrypted key blob in <code class="text-xs text-[#007AFF]">localStorage</code> cannot be decrypted with invalid passphrases.</label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Multi-Account & UI State -->
+                <div class="glass-card rounded-2xl p-6 space-y-4">
+                    <h3 class="text-base font-bold text-white flex items-center gap-2">
+                        <svg width="18" height="18" fill="none" stroke="#007AFF" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                        2. Multi-Account &amp; Privacy State
+                    </h3>
+                    <div class="space-y-3 text-sm">
+                        <div class="flex items-start gap-3">
+                            <input type="checkbox" id="chk-5" class="mt-1 rounded bg-[#1A1A1E] border-white/20 text-[#007AFF] focus:ring-0 cursor-pointer">
+                            <label for="chk-5" class="text-gray-300 cursor-pointer">Card wallet dropdown &amp; footer menu account switching updates balances and active address instantly.</label>
+                        </div>
+                        <div class="flex items-start gap-3">
+                            <input type="checkbox" id="chk-6" class="mt-1 rounded bg-[#1A1A1E] border-white/20 text-[#007AFF] focus:ring-0 cursor-pointer">
+                            <label for="chk-6" class="text-gray-300 cursor-pointer">Public vs. Private mode toggle persistence across page reloads and route navigation.</label>
+                        </div>
+                        <div class="flex items-start gap-3">
+                            <input type="checkbox" id="chk-7" class="mt-1 rounded bg-[#1A1A1E] border-white/20 text-[#007AFF] focus:ring-0 cursor-pointer">
+                            <label for="chk-7" class="text-gray-300 cursor-pointer">Desktop sidebar collapse (<code class="text-xs text-[#007AFF]">lg:w-[76px]</code>) hides typography without horizontal overflow or tooltip truncation.</label>
+                        </div>
+                        <div class="flex items-start gap-3">
+                            <input type="checkbox" id="chk-8" class="mt-1 rounded bg-[#1A1A1E] border-white/20 text-[#007AFF] focus:ring-0 cursor-pointer">
+                            <label for="chk-8" class="text-gray-300 cursor-pointer">Mobile slide-out drawer smoothly opens, closes on outside tap, and leaves no backdrop traps.</label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Skeleton Routes & Navigation -->
+                <div class="glass-card rounded-2xl p-6 space-y-4">
+                    <h3 class="text-base font-bold text-white flex items-center gap-2">
+                        <svg width="18" height="18" fill="none" stroke="#007AFF" stroke-width="2" viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
+                        3. Skeleton Views &amp; Routing
+                    </h3>
+                    <div class="space-y-3 text-sm">
+                        <div class="flex items-start gap-3">
+                            <input type="checkbox" id="chk-9" class="mt-1 rounded bg-[#1A1A1E] border-white/20 text-[#007AFF] focus:ring-0 cursor-pointer">
+                            <label for="chk-9" class="text-gray-300 cursor-pointer">Verify all 6 skeleton routes render without errors: <code class="text-xs text-[#007AFF]">#/swap</code>, <code class="text-xs text-[#007AFF]">#/bridge</code>, <code class="text-xs text-[#007AFF]">#/gas-tank</code>, <code class="text-xs text-[#007AFF]">#/shield</code>, <code class="text-xs text-[#007AFF]">#/unshield</code>, <code class="text-xs text-[#007AFF]">#/apps</code>.</label>
+                        </div>
+                        <div class="flex items-start gap-3">
+                            <input type="checkbox" id="chk-10" class="mt-1 rounded bg-[#1A1A1E] border-white/20 text-[#007AFF] focus:ring-0 cursor-pointer">
+                            <label for="chk-10" class="text-gray-300 cursor-pointer">Home card shortcut buttons (Shield and Apps) trigger direct route switches without layout flickering.</label>
+                        </div>
+                        <div class="flex items-start gap-3">
+                            <input type="checkbox" id="chk-11" class="mt-1 rounded bg-[#1A1A1E] border-white/20 text-[#007AFF] focus:ring-0 cursor-pointer">
+                            <label for="chk-11" class="text-gray-300 cursor-pointer">Send flow input bounds: 0 amount, excessive decimals, address regex checks, and insufficient balance warnings.</label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- In-App Feedback Widget Pipeline -->
+                <div class="glass-card rounded-2xl p-6 space-y-4">
+                    <h3 class="text-base font-bold text-white flex items-center gap-2">
+                        <svg width="18" height="18" fill="none" stroke="#007AFF" stroke-width="2" viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
+                        4. Feedback Pipeline &amp; Security
+                    </h3>
+                    <div class="space-y-3 text-sm">
+                        <div class="flex items-start gap-3">
+                            <input type="checkbox" id="chk-12" class="mt-1 rounded bg-[#1A1A1E] border-white/20 text-[#007AFF] focus:ring-0 cursor-pointer">
+                            <label for="chk-12" class="text-gray-300 cursor-pointer">Annotation mode shortcut (<kbd class="px-1.5 py-0.5 rounded bg-white/10 font-mono text-xs">Alt + A</kbd>) toggles crosshairs and element highlight bounding boxes reliably.</label>
+                        </div>
+                        <div class="flex items-start gap-3">
+                            <input type="checkbox" id="chk-13" class="mt-1 rounded bg-[#1A1A1E] border-white/20 text-[#007AFF] focus:ring-0 cursor-pointer">
+                            <label for="chk-13" class="text-gray-300 cursor-pointer">Verify ticket submissions dispatch a clean <code class="text-xs text-[#007AFF]">POST /api/tickets</code> payload and write to <code class="text-xs text-gray-400">tickets.json</code>.</label>
+                        </div>
+                        <div class="flex items-start gap-3">
+                            <input type="checkbox" id="chk-14" class="mt-1 rounded bg-[#1A1A1E] border-white/20 text-[#007AFF] focus:ring-0 cursor-pointer">
+                            <label for="chk-14" class="text-gray-300 cursor-pointer">Verify the "Copy for AI Prompt" button outputs formatted markdown with exact selectors for one-click bug fixing.</label>
+                        </div>
+                        <div class="flex items-start gap-3">
+                            <input type="checkbox" id="chk-15" class="mt-1 rounded bg-[#1A1A1E] border-white/20 text-[#007AFF] focus:ring-0 cursor-pointer">
+                            <label for="chk-15" class="text-gray-300 cursor-pointer"><strong>Security check:</strong> Ensure no private keys or seed phrases are ever stored in ticket payloads or console logs.</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PART 2: NON-TECHNICAL & OPERATIONS CHECKLIST -->
+        <section id="part2" class="space-y-6">
+            <div class="flex items-center justify-between border-b border-white/10 pb-4">
+                <div>
+                    <h2 class="text-2xl font-bold text-white flex items-center gap-3">
+                        <span class="w-8 h-8 rounded-xl bg-purple-600 text-white flex items-center justify-center text-sm font-extrabold shadow-md">2</span>
+                        Operations, Community &amp; Legal
+                    </h2>
+                    <p class="text-sm text-gray-400 mt-1">Non-code infrastructure needed to coordinate and safeguard testers.</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="glass-card rounded-2xl p-6 space-y-3">
+                    <h4 class="text-base font-bold text-white">1. Community Sandbox</h4>
+                    <p class="text-xs text-gray-400 leading-relaxed">
+                        Create a dedicated Telegram or Discord channel labeled <code>#zkx-alpha-testers</code>. Cap member invites in batches of 25 to preserve direct engagement and ensure rapid response times.
+                    </p>
+                    <ul class="text-xs text-gray-300 space-y-1.5 list-disc list-inside pt-1">
+                        <li>Welcome message with live preview link</li>
+                        <li>Video GIF demonstrating <kbd>Alt + A</kbd> ticketing</li>
+                        <li>Designated team member for bug triage</li>
+                    </ul>
+                </div>
+
+                <div class="glass-card rounded-2xl p-6 space-y-3">
+                    <h4 class="text-base font-bold text-white">2. Tester Incentives</h4>
+                    <p class="text-xs text-gray-400 leading-relaxed">
+                        Web3 users love recognition and on-chain credentials. Set up a clear reward incentive structure before launching:
+                    </p>
+                    <ul class="text-xs text-gray-300 space-y-1.5 list-disc list-inside pt-1">
+                        <li>"ZKX Genesis Pioneer" Discord role</li>
+                        <li>Soulbound Badge / Testnet POAP for filing 3+ tickets</li>
+                        <li>Mainnet gas fee subsidy tier whitelisting</li>
+                    </ul>
+                </div>
+
+                <div class="glass-card rounded-2xl p-6 space-y-3">
+                    <h4 class="text-base font-bold text-white">3. Disclaimers &amp; Guardrails</h4>
+                    <p class="text-xs text-gray-400 leading-relaxed">
+                        Safeguard both users and the project with explicit prototype disclaimers across all touchpoints:
+                    </p>
+                    <ul class="text-xs text-gray-300 space-y-1.5 list-disc list-inside pt-1">
+                        <li>"Beta Preview: Do not import high-value mainnet keys"</li>
+                        <li>Zero-telemetry privacy promise</li>
+                        <li>Clear instructions for reporting sensitive security issues</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- PART 3: 0 TO 100 REAL USERS LAUNCH ROADMAP -->
+        <section id="part3" class="space-y-6">
+            <div class="border-b border-white/10 pb-4">
+                <h2 class="text-2xl font-bold text-white flex items-center gap-3">
+                    <span class="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-sm font-extrabold shadow-md">3</span>
+                    0 to 100 Real Users Launch Roadmap (21-Day Sprint)
+                </h2>
+                <p class="text-sm text-gray-400 mt-1">Four phased sprints to acquire, activate, and retain 100 enthusiastic Web3 users.</p>
+            </div>
+
+            <div class="space-y-4">
+                <!-- Phase 1 -->
+                <div class="glass-card rounded-2xl p-6 border-l-4 border-l-[#007AFF] space-y-3">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div class="flex items-center gap-3">
+                            <span class="text-xs font-bold text-[#007AFF] uppercase tracking-wider bg-[#007AFF]/15 px-2.5 py-1 rounded-md">Phase 1 • Days 1 – 3</span>
+                            <h3 class="text-lg font-bold text-white">The Seed Circle (Target: 10 – 15 Users)</h3>
+                        </div>
+                        <span class="text-xs font-mono text-gray-400">Conversion Goal: 100% Personal Onboarding</span>
+                    </div>
+                    <p class="text-sm text-gray-300">
+                        Hand-select 10–15 crypto-native colleagues, builders, or friends. Do not post publicly yet. Personally direct message each tester with the preview link and give them 3 clear mission objectives:
+                    </p>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs pt-1">
+                        <div class="bg-black/30 p-3 rounded-xl border border-white/5">
+                            <div class="font-bold text-white mb-1">Mission 1</div>
+                            <span class="text-gray-400">Generate a wallet, store phrase, and verify challenges.</span>
+                        </div>
+                        <div class="bg-black/30 p-3 rounded-xl border border-white/5">
+                            <div class="font-bold text-white mb-1">Mission 2</div>
+                            <span class="text-gray-400">Switch accounts &amp; toggle Public/Private mode.</span>
+                        </div>
+                        <div class="bg-black/30 p-3 rounded-xl border border-white/5">
+                            <div class="font-bold text-white mb-1">Mission 3</div>
+                            <span class="text-gray-400">Press Alt+A and submit at least 1 design or copy ticket.</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Phase 2 -->
+                <div class="glass-card rounded-2xl p-6 border-l-4 border-l-purple-500 space-y-3">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div class="flex items-center gap-3">
+                            <span class="text-xs font-bold text-purple-400 uppercase tracking-wider bg-purple-500/15 px-2.5 py-1 rounded-md">Phase 2 • Days 4 – 7</span>
+                            <h3 class="text-lg font-bold text-white">Community Alpha Infiltration (Target: 15 – 40 Users)</h3>
+                        </div>
+                        <span class="text-xs font-mono text-gray-400">Conversion Goal: Niche Web3 Circles</span>
+                    </div>
+                    <p class="text-sm text-gray-300">
+                        Target communities that care deeply about Account Abstraction (ERC-4337) and Zero-Knowledge privacy: Starknet ecosystem Discord, Ethereum Layer 2 developer groups, and Farcaster channels (<code class="text-xs text-purple-300">/dev</code>, <code class="text-xs text-purple-300">/ethereum</code>).
+                    </p>
+                    <div class="bg-black/40 p-3.5 rounded-xl border border-white/5 text-xs font-mono text-gray-300">
+                        <span class="text-purple-400 font-bold block mb-1">Pitch Formula:</span>
+                        "We're building an ultra-responsive ZK &amp; Account Abstraction smart wallet with zero-slippage swap previews and built-in privacy shielding. Seeking 25 Web3 users to stress-test onboarding ergonomics. File bugs straight from the UI with 1 click."
+                    </div>
+                </div>
+
+                <!-- Phase 3 -->
+                <div class="glass-card rounded-2xl p-6 border-l-4 border-l-emerald-500 space-y-3">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div class="flex items-center gap-3">
+                            <span class="text-xs font-bold text-emerald-400 uppercase tracking-wider bg-emerald-500/15 px-2.5 py-1 rounded-md">Phase 3 • Days 8 – 14</span>
+                            <h3 class="text-lg font-bold text-white">Visual Proof &amp; Feature Teasers (Target: 40 – 80 Users)</h3>
+                        </div>
+                        <span class="text-xs font-mono text-gray-400">Conversion Goal: Viral Visual Loops</span>
+                    </div>
+                    <p class="text-sm text-gray-300">
+                        Deploy 15–30 second high-resolution screen recordings showcasing the app's snappy aesthetics: instant account switching, the desktop sidebar collapse, and the interactive UI ticket reporter.
+                    </p>
+                    <ul class="text-xs text-gray-300 space-y-1.5 list-disc list-inside">
+                        <li>Highlight the "Dogfooding" aspect: Show how bugs reported by users are fixed within hours using the built-in AI ticket prompt exporter.</li>
+                        <li>Publish a comparative thread: "Why traditional wallet extension UX is failing non-technical users."</li>
+                    </ul>
+                </div>
+
+                <!-- Phase 4 -->
+                <div class="glass-card rounded-2xl p-6 border-l-4 border-l-amber-500 space-y-3">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div class="flex items-center gap-3">
+                            <span class="text-xs font-bold text-amber-400 uppercase tracking-wider bg-amber-500/15 px-2.5 py-1 rounded-md">Phase 4 • Days 15 – 21</span>
+                            <h3 class="text-lg font-bold text-white">The 100-User Threshold &amp; Feedback Synthesis</h3>
+                        </div>
+                        <span class="text-xs font-mono text-gray-400">Conversion Goal: 100 Active Testers Locked</span>
+                    </div>
+                    <p class="text-sm text-gray-300">
+                        Cross the 100-user milestone by launching on curated directories (Product Hunt Upcoming, DappRadar, Web3Auth showcase). Celebrate the milestone publicly and survey your cohort with a short 3-question Sean Ellis product-market fit questionnaire.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- PART 4: 14-DAY SOCIAL MEDIA CONTENT CALENDAR -->
+        <section id="part4" class="space-y-6">
+            <div class="border-b border-white/10 pb-4">
+                <h2 class="text-2xl font-bold text-white flex items-center gap-3">
+                    <span class="w-8 h-8 rounded-xl bg-pink-600 text-white flex items-center justify-center text-sm font-extrabold shadow-md">4</span>
+                    14-Day Social Media Content Calendar
+                </h2>
+                <p class="text-sm text-gray-400 mt-1">Ready-to-post hooks, formats, and targets across X (Twitter), Farcaster, and Telegram.</p>
+            </div>
+
+            <div class="glass-card rounded-2xl overflow-hidden border border-white/10">
+                <div class="overflow-x-auto custom-scrollbar">
+                    <table class="w-full text-left text-xs border-collapse">
+                        <thead>
+                            <tr class="bg-black/50 border-b border-white/10 text-gray-400 uppercase tracking-wider font-semibold">
+                                <th class="py-3 px-4">Day</th>
+                                <th class="py-3 px-4">Platform</th>
+                                <th class="py-3 px-4">Format</th>
+                                <th class="py-3 px-4">Hook / Concept</th>
+                                <th class="py-3 px-4">Strategic Objective</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-white/5 text-gray-300">
+                            <tr class="hover:bg-white/[0.02]">
+                                <td class="py-3 px-4 font-bold text-[#007AFF]">Day 1</td>
+                                <td class="py-3 px-4">X / Farcaster</td>
+                                <td class="py-3 px-4"><span class="bg-blue-500/10 text-blue-400 px-2 py-0.5 rounded">Image Teaser</span></td>
+                                <td class="py-3 px-4 font-medium text-white">"Crypto wallets shouldn't feel like spreadsheets from 2017. Sneak peek of what we're building at ZKX."</td>
+                                <td class="py-3 px-4 text-gray-400">Curiosity &amp; organic waitlist signups</td>
+                            </tr>
+                            <tr class="hover:bg-white/[0.02]">
+                                <td class="py-3 px-4 font-bold text-[#007AFF]">Day 3</td>
+                                <td class="py-3 px-4">X / Warpcast</td>
+                                <td class="py-3 px-4"><span class="bg-purple-500/10 text-purple-400 px-2 py-0.5 rounded">20s Video Clip</span></td>
+                                <td class="py-3 px-4 font-medium text-white">"1-click account switching + collapsible dashboard control center. Opening first 25 tester slots."</td>
+                                <td class="py-3 px-4 text-gray-400">Direct link to preview applet</td>
+                            </tr>
+                            <tr class="hover:bg-white/[0.02]">
+                                <td class="py-3 px-4 font-bold text-[#007AFF]">Day 5</td>
+                                <td class="py-3 px-4">LinkedIn / X</td>
+                                <td class="py-3 px-4"><span class="bg-amber-500/10 text-amber-400 px-2 py-0.5 rounded">Thought Leadership</span></td>
+                                <td class="py-3 px-4 font-medium text-white">"Why Account Abstraction without native zero-knowledge privacy shielding is an incomplete promise."</td>
+                                <td class="py-3 px-4 text-gray-400">Developer credibility &amp; ecosystem buy-in</td>
+                            </tr>
+                            <tr class="hover:bg-white/[0.02]">
+                                <td class="py-3 px-4 font-bold text-[#007AFF]">Day 7</td>
+                                <td class="py-3 px-4">X Thread</td>
+                                <td class="py-3 px-4"><span class="bg-emerald-500/10 text-emerald-400 px-2 py-0.5 rounded">Feature Deep Dive</span></td>
+                                <td class="py-3 px-4 font-medium text-white">"How our built-in feedback inspector lets you point at any pixel and submit an AI-ready bug ticket in 5 seconds."</td>
+                                <td class="py-3 px-4 text-gray-400">Showcase speed of iteration &amp; polish</td>
+                            </tr>
+                            <tr class="hover:bg-white/[0.02]">
+                                <td class="py-3 px-4 font-bold text-[#007AFF]">Day 10</td>
+                                <td class="py-3 px-4">Telegram / Discord</td>
+                                <td class="py-3 px-4"><span class="bg-red-500/10 text-red-400 px-2 py-0.5 rounded">Bug Bounty Game</span></td>
+                                <td class="py-3 px-4 font-medium text-white">"Find a bug in the Send or Multi-Wallet flow today, earn the Pioneer Contributor badge."</td>
+                                <td class="py-3 px-4 text-gray-400">Stress-test edge cases &amp; inputs</td>
+                            </tr>
+                            <tr class="hover:bg-white/[0.02]">
+                                <td class="py-3 px-4 font-bold text-[#007AFF]">Day 12</td>
+                                <td class="py-3 px-4">X / Farcaster</td>
+                                <td class="py-3 px-4"><span class="bg-teal-500/10 text-teal-400 px-2 py-0.5 rounded">Social Proof</span></td>
+                                <td class="py-3 px-4 font-medium text-white">"You asked, we shipped: Here are 4 UI updates proposed directly by our first 50 testers."</td>
+                                <td class="py-3 px-4 text-gray-400">Demonstrate rapid community response</td>
+                            </tr>
+                            <tr class="hover:bg-white/[0.02]">
+                                <td class="py-3 px-4 font-bold text-[#007AFF]">Day 14</td>
+                                <td class="py-3 px-4">All Channels</td>
+                                <td class="py-3 px-4"><span class="bg-indigo-500/10 text-indigo-400 px-2 py-0.5 rounded">Milestone Post</span></td>
+                                <td class="py-3 px-4 font-medium text-white">"100 beta testers reached. Next stop: live Zero-Knowledge stealth pools and automated gas sponsorship."</td>
+                                <td class="py-3 px-4 text-gray-400">FOMO, viral momentum &amp; v1.0 hype</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between text-xs text-gray-500 gap-4">
+            <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                <span>ZKX Wallet Engineering &amp; Growth Team</span>
+            </div>
+            <div>Saved to <code class="text-gray-400 font-mono">./logs/production_roadmap_1.html</code></div>
+        </footer>
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,19 @@
+{
+  "name": "taostats-wallet",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js",
+    "build": "echo 'Build complete'",
+    "lint": "echo 'No linting configured'",
+    "test": "node tests/e2e-qa.mjs"
+  },
+  "dependencies": {
+    "express": "^5.2.1"
+  },
+  "devDependencies": {
+    "ethers": "^6.17.0",
+    "jsdom": "^31.3.0"
+  }
+}

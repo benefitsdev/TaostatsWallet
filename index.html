@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+    <head>
+        <meta charset="UTF-8">
+        <link rel="icon" type="image/png" href="/logo.png">
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+        <link rel="manifest" href="/manifest.json">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Taostats: The Bittensor Wallet</title>
+        <meta name="description" content="Manage, stake, and trade across the Bittensor network — built for TAO and subnet alpha tokens with Taostats Shield and Ledger support.">
+        <meta property="og:title" content="Taostats: The Bittensor Wallet">
+        <meta property="og:description" content="Manage, stake, and trade across the Bittensor network — built for TAO and subnet alpha tokens with real-time analytics, Taostats Shield, and Ledger support.">
+        <meta property="og:type" content="website">
+
+        <!-- PWA / iOS meta tags -->
+        <meta name="theme-color" content="#0B0C0E">
+        <meta name="mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+        <meta name="apple-mobile-web-app-title" content="Taostats">
+
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+        <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+        <link rel="stylesheet" href="/assets/main-DhV0Vkbq.css">
+
+        <script src="/registerSW.js"></script>
+        <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.8/dist/cdn.min.js" crossorigin="anonymous"></script>
+        <script defer src="/ui-ticket-panel.js"></script>
+        <style>
+            [x-cloak] { display: none !important; }
+        </style>
+    </head>
+    <body class="tao-canvas tao-text-primary antialiased"
+          x-data="{
+              canInstall: false,
+              isInstalled: false,
+              isIOS: false,
+              installing: false,
+              installedSuccess: false,
+              showIOSModal: false,
+              showAttributionModal: false,
+              isOnline: navigator.onLine,
+
+              init() {
+                  const standalone = window.matchMedia('(display-mode: standalone)').matches ||
+                                     window.navigator.standalone === true ||
+                                     document.referrer.includes('android-app://');
+                  this.isInstalled = standalone;
+
+                  if (standalone) {
+                      window.location.replace('/start.html');
+                      return;
+                  }
+
+                  const ua = window.navigator.userAgent.toLowerCase();
+                  this.isIOS = /iphone|ipad|ipod/.test(ua) && !window.MSStream;
+
+                  if (window.deferredPWAInstallPrompt) this.canInstall = true;
+                  window.addEventListener('pwa:caninstall', () => { this.canInstall = true; });
+                  window.addEventListener('pwa:installed', () => {
+                      this.isInstalled = true;
+                      this.installedSuccess = true;
+                      setTimeout(() => { window.location.href = '/start.html'; }, 900);
+                  });
+                  window.addEventListener('online', () => { this.isOnline = true; });
+                  window.addEventListener('offline', () => { this.isOnline = false; });
+              },
+
+              async handleInstallClick() {
+                  if (this.isIOS) {
+                      this.showIOSModal = true;
+                      return;
+                  }
+                  if (window.deferredPWAInstallPrompt) {
+                      this.installing = true;
+                      try {
+                          const promptEvent = window.deferredPWAInstallPrompt;
+                          promptEvent.prompt();
+                          const choice = await promptEvent.userChoice;
+                          window.deferredPWAInstallPrompt = null;
+                          if (choice.outcome === 'accepted') {
+                              this.installedSuccess = true;
+                              setTimeout(() => { window.location.href = '/start.html'; }, 1000);
+                          }
+                      } catch (err) {
+                          console.error('Install prompt error:', err);
+                      } finally {
+                          this.installing = false;
+                      }
+                  } else {
+                      window.location.href = '/start.html';
+                  }
+              }
+          }">
+        <div class="tao-shell p-4 sm:p-8 font-sans justify-between">
+            <!-- Subtle Taostats Orbital Arc Backdrop -->
+            <div class="pointer-events-none fixed inset-0 overflow-hidden" style="z-index: 0;">
+                <svg class="w-full h-full" viewBox="0 0 1440 900" fill="none" preserveAspectRatio="xMidYMid slice">
+                    <circle cx="720" cy="120" r="680" stroke="rgba(255,255,255,0.03)" stroke-width="1"/>
+                    <circle cx="720" cy="120" r="470" stroke="rgba(255,255,255,0.035)" stroke-width="1"/>
+                    <path d="M 380 465 A 470 470 0 0 0 855 570" stroke="url(#taoLandingArc)" stroke-width="1.5" stroke-linecap="round"/>
+                    <defs>
+                        <linearGradient id="taoLandingArc" x1="380" y1="465" x2="855" y2="570" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#00D3AC" stop-opacity="0"/>
+                            <stop offset="55%" stop-color="#00D3AC" stop-opacity="0.75"/>
+                            <stop offset="100%" stop-color="#00E5B4" stop-opacity="0.1"/>
+                        </linearGradient>
+                    </defs>
+                </svg>
+            </div>
+
+            <!-- Top Bar Contract (3-Zone) -->
+            <header class="w-full max-w-6xl mx-auto flex items-center justify-between gap-8 py-2 relative" style="z-index: 10;">
+                <a href="/" class="flex items-center gap-2.5 whitespace-nowrap shrink-0">
+                    <svg width="24" height="22" viewBox="0 0 24 22" fill="none" aria-hidden="true">
+                        <path d="M5 2H21L16 9H0L5 2Z" fill="#FFFFFF"/>
+                        <path d="M8 13H24L19 20H3L8 13Z" fill="#FFFFFF"/>
+                    </svg>
+                    <span class="font-display font-bold text-xl tracking-tight text-white">taostats</span>
+                    <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md" style="background-color: rgba(0,211,172,0.14); color: #00D3AC;">Wallet</span>
+                </a>
+                <nav class="hidden md:flex items-center gap-6 text-xs font-semibold tracking-wide tao-text-secondary">
+                    <a href="/start.html" class="hover:text-white transition-colors whitespace-nowrap shrink-0">LAUNCH</a>
+                    <a href="/onboard/index.html" class="hover:text-white transition-colors whitespace-nowrap shrink-0">CREATE ACCOUNT</a>
+                    <a href="/dashboard/index.html" class="hover:text-white transition-colors whitespace-nowrap shrink-0">DASHBOARD</a>
+                    <button @click="showAttributionModal = true" class="hover:text-white transition-colors whitespace-nowrap shrink-0">LICENSE</button>
+                </nav>
+                <div class="flex items-center gap-3 shrink-0">
+                    <a href="/dashboard/index.html" class="tao-btn-primary px-4 py-2 rounded-xl text-xs whitespace-nowrap shrink-0">
+                        Open Wallet
+                    </a>
+                </div>
+            </header>
+
+            <!-- Offline indicator -->
+            <div x-show="!isOnline" x-cloak class="fixed bottom-4 left-4 z-50 tao-elevated px-3.5 py-2 rounded-lg text-xs text-amber-400">
+                Offline Mode · Using cached wallet shell
+            </div>
+
+            <!-- Main Focal Card -->
+            <main class="w-full max-w-6xl mx-auto my-auto py-8 flex flex-col lg:flex-row items-center justify-between gap-12 relative" style="z-index: 10;">
+                <div class="max-w-xl tao-stack-6">
+                    <div class="text-xs font-medium tao-text-cyan tracking-wide">
+                        T34 Corporation FZCO · Built for Bittensor · GPLv3 Open Source
+                    </div>
+                    <h1 class="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-white leading-tight">
+                        Taostats: The Bittensor Wallet
+                    </h1>
+                    <p class="text-base tao-text-secondary leading-relaxed">
+                        Manage, stake, and trade across the Bittensor network — powered by the platform trusted by the ecosystem. Built for TAO and subnet alpha tokens, with real-time data, analytics, Taostats Shield protection, and Ledger support.
+                    </p>
+
+                    <div class="tao-grid-2 pt-2 text-sm">
+                        <div class="tao-surface rounded-xl p-4 tao-stack-2">
+                            <div class="font-semibold text-white">Real-Time Subnet Data</div>
+                            <p class="text-xs tao-text-secondary leading-relaxed">Live alpha prices, emissions, and pool analytics straight from the Bittensor ecosystem.</p>
+                        </div>
+                        <div class="tao-surface rounded-xl p-4 tao-stack-2">
+                            <div class="font-semibold text-white">Taostats Shield</div>
+                            <p class="text-xs tao-text-secondary leading-relaxed">Built-in frontrunning protection for staking, alpha swaps, and validator delegations.</p>
+                        </div>
+                        <div class="tao-surface rounded-xl p-4 tao-stack-2">
+                            <div class="font-semibold text-white">Dual SS58 &amp; TAO EVM</div>
+                            <p class="text-xs tao-text-secondary leading-relaxed">Self-custody Substrate (<span class="font-mono">5...</span>) and TAO EVM (<span class="font-mono">0x...</span>) accounts from one phrase.</p>
+                        </div>
+                        <div class="tao-surface rounded-xl p-4 tao-stack-2">
+                            <div class="font-semibold text-white">Ledger Hardware Signing</div>
+                            <p class="text-xs tao-text-secondary leading-relaxed">Sign TAO transfers and subnet stakes safely with Ledger hardware verification.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Install & Launch Card -->
+                <div class="tao-surface rounded-2xl p-7 sm:p-8 w-full max-w-[420px] flex flex-col items-center shadow-2xl shrink-0" x-cloak>
+                    <div class="w-16 h-16 rounded-2xl tao-elevated flex items-center justify-center mb-5">
+                        <svg width="34" height="30" viewBox="0 0 24 22" fill="none" aria-hidden="true">
+                            <path d="M5 2H21L16 9H0L5 2Z" fill="#00D3AC"/>
+                            <path d="M8 13H24L19 20H3L8 13Z" fill="#FFFFFF"/>
+                        </svg>
+                    </div>
+                    <h2 class="font-display text-white text-xl font-bold tracking-tight mb-1 text-center">taostats Wallet</h2>
+                    <div class="text-xs tao-text-muted mb-5 text-center">
+                        A modified Talisman wallet, extended by Taostats
+                    </div>
+
+                    <div class="w-full tao-inner rounded-xl p-4 mb-6 tao-stack-2 text-xs tao-text-secondary">
+                        <div class="flex items-center justify-between">
+                            <span>Network Coverage</span>
+                            <span class="font-mono text-white">Subtensor + TAO EVM</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span>Address Formats</span>
+                            <span class="font-mono text-white">SS58 (42) · 0x EVM</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span>Transaction Protection</span>
+                            <span class="font-mono tao-text-emerald">Taostats Shield Ready</span>
+                        </div>
+                    </div>
+
+                    <div class="w-full tao-stack-3">
+                        <template x-if="!isInstalled && !installedSuccess">
+                            <button @click="handleInstallClick()"
+                                    class="w-full tao-btn-primary py-3.5 h-[52px] rounded-xl text-sm flex items-center justify-center gap-2 cursor-pointer">
+                                <span x-show="!installing && !isIOS">Install Taostats Wallet (PWA)</span>
+                                <span x-show="!installing && isIOS">Install on iOS Safari</span>
+                                <span x-show="installing">Installing App...</span>
+                            </button>
+                        </template>
+
+                        <template x-if="isInstalled || installedSuccess">
+                            <a href="/start.html"
+                               class="w-full tao-btn-emerald py-3.5 h-[52px] rounded-xl text-sm flex items-center justify-center">
+                                Installed · Launch Taostats Wallet
+                            </a>
+                        </template>
+
+                        <a href="/dashboard/index.html"
+                           class="w-full tao-btn-ghost py-3 h-[46px] rounded-xl text-sm font-medium flex items-center justify-center">
+                            Open Wallet Dashboard
+                        </a>
+                    </div>
+                </div>
+            </main>
+
+            <!-- Quiet Copyright & Open-Source Attribution Footer -->
+            <footer class="w-full max-w-6xl mx-auto pt-6 border-t tao-hairline flex flex-col sm:flex-row items-center justify-between gap-3 text-xs tao-text-muted relative" style="z-index: 10;">
+                <div>
+                    Taostats: The Bittensor Wallet · T34 Corporation FZCO · Secure. Open. Free.
+                </div>
+                <div class="flex items-center gap-4">
+                    <button @click="showAttributionModal = true" class="hover:text-white transition-colors underline underline-offset-4">
+                        Open-Source Attribution (Talisman · GPLv3)
+                    </button>
+                </div>
+            </footer>
+        </div>
+
+        <!-- iOS Install Modal -->
+        <div x-show="showIOSModal" x-cloak class="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4" style="z-index: 100;">
+            <div class="tao-surface rounded-2xl max-w-sm w-full p-6 tao-stack-4" @click.outside="showIOSModal = false">
+                <h3 class="font-display text-lg font-bold text-white">Install on iPhone / iPad</h3>
+                <p class="text-sm tao-text-secondary leading-relaxed">
+                    1. Tap the <strong>Share</strong> button in Safari's toolbar.<br>
+                    2. Scroll down and tap <strong>Add to Home Screen</strong> to install Taostats Wallet.
+                </p>
+                <button @click="showIOSModal = false" class="w-full tao-btn-primary py-2.5 rounded-xl text-sm">Got it</button>
+            </div>
+        </div>
+
+        <!-- GPLv3 Open-Source Attribution Modal -->
+        <div x-show="showAttributionModal" x-cloak class="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4" style="z-index: 100;">
+            <div class="tao-surface rounded-2xl max-w-md w-full p-6 tao-stack-4" @click.outside="showAttributionModal = false">
+                <div class="flex items-center justify-between">
+                    <h3 class="font-display text-lg font-bold text-white">Open Source Attribution</h3>
+                    <button @click="showAttributionModal = false" class="tao-text-muted hover:text-white text-sm px-2 py-1">✕</button>
+                </div>
+                <p class="text-xs tao-text-secondary leading-relaxed">
+                    Taostats Wallet is a modified fork of the Talisman Wallet.
+                </p>
+                <div class="tao-inner rounded-xl p-4 tao-stack-2 text-xs tao-text-secondary">
+                    <div><strong class="text-white">Copyright:</strong> © Talisman Wallet Contributors</div>
+                    <div class="flex items-center gap-2 pt-1">
+                        <a href="https://taostats.io" target="_blank" rel="noopener noreferrer" class="tao-btn-ghost px-3 py-1.5 rounded-lg text-xs font-semibold">Taostats ↗</a>
+                        <a href="https://github.com/TalismanSociety/talisman/" target="_blank" rel="noopener noreferrer" class="tao-btn-ghost px-3 py-1.5 rounded-lg text-xs font-semibold">Talisman ↗</a>
+                    </div>
+                    <div><strong class="text-white">Website:</strong> <a href="https://talisman.xyz" target="_blank" rel="noopener noreferrer" class="tao-text-cyan hover:underline">Talisman</a></div>
+                    <div><strong class="text-white">License:</strong> GNU General Public License v3.0 (GPLv3)</div>
+                </div>
+                <p class="text-xs tao-text-muted leading-relaxed">
+                    This version has been modified and extended by Taostats / T34 Corporation FZCO.
+                </p>
+            </div>
+        </div>
+    </body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "name": "TaoWallet",
+  "description": "Imported from GitHub: benefitsdev/xWallet-Lite",
+  "version": "1.0.0",
+  "capabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ],
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
